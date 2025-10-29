@@ -1,47 +1,49 @@
 import * as acorn from 'acorn';
 
-interface JsxTokTypes extends AcornTokTypes {
+export declare class TokContext {
+  constructor(
+    token: string,
+    isExpr: boolean,
+    preserveSpace: boolean,
+    override?: (parser: any) => void
+  )
+}
+
+export interface JsxTokTypes extends AcornTokTypes {
   jsxName: acorn.TokenType,
   jsxText: acorn.TokenType,
   jsxTagEnd: acorn.TokenType,
   jsxTagStart: acorn.TokenType
 }
 
-declare const jsx: {
-  tokTypes: JsxTokTypes;
-  (options?: jsx.Options): (BaseParser: typeof acorn.Parser) => jsx.AcornJsxParserCtor
-}
+export type AcornTokTypes = typeof acorn.tokTypes;
 
-type AcornTokTypes = typeof acorn.tokTypes;
+export type TokTypes = JsxTokTypes
 
-declare namespace jsx {
-
-  type TokTypes = JsxTokTypes
-
-  interface Options {
+export interface Options {
     allowNamespacedObjects?: boolean;
     allowNamespaces?: boolean;
-  }
+}
 
-  interface TokContexts {
-    tc_oTag: acorn.TokContext,
-    tc_cTag: acorn.TokContext,
-    tc_expr: acorn.TokContext
-  }
+export interface TokContexts {
+    tc_oTag: TokContext,
+    tc_cTag: TokContext,
+    tc_expr: TokContext
+}
 
-  // We pick (statics) from acorn rather than plain extending to avoid complaint
-  //   about base constructors needing the same return type (i.e., we return
-  //   `AcornJsxParser` here)
-  interface AcornJsxParserCtor extends Pick<typeof acorn.Parser, keyof typeof acorn.Parser> {
+// We pick (statics) from acorn rather than plain extending to avoid complaint
+//   about base constructors needing the same return type (i.e., we return
+//   `AcornJsxParser` here)
+export interface AcornJsxParserCtor extends Pick<typeof acorn.Parser, keyof typeof acorn.Parser> {
     readonly acornJsx: {
-      tokTypes: TokTypes;
-      tokContexts: TokContexts
+        tokTypes: TokTypes;
+        tokContexts: TokContexts
     };
 
     new (options: acorn.Options, input: string, startPos?: number): AcornJsxParser;
-  }
+}
 
-  interface AcornJsxParser extends acorn.Parser {
+export interface AcornJsxParser extends acorn.Parser {
     jsx_readToken(): string;
     jsx_readNewLine(normalizeCRLF: boolean): void;
     jsx_readString(quote: number): void;
@@ -59,7 +61,16 @@ declare namespace jsx {
     jsx_parseElementAt(startPos: number, startLoc?: acorn.SourceLocation): acorn.Node;
     jsx_parseText(): acorn.Node;
     jsx_parseElement(): acorn.Node;
-  }
 }
 
-export = jsx;
+export interface JsxFunctionProperties {
+  tokTypes: JsxTokTypes;
+}
+
+export type JsxFunctionSignature = (options?: Options) => (BaseParser: typeof acorn.Parser) => AcornJsxParserCtor
+
+export type JsxFunction = JsxFunctionSignature & JsxFunctionProperties;
+
+declare const jsx: JsxFunction;
+
+export default jsx;

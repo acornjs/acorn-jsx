@@ -3,6 +3,16 @@
   "description": "Modern, fast React.js JSX parser",
   "homepage": "https://github.com/acornjs/acorn-jsx",
   "version": "5.3.2",
+  "type": "module",
+  "main": "index.cjs",
+  "exports": {
+    "types": {
+      "import": "./index.d.ts",
+      "require": "./index.d.cts"
+    },
+    "import": "./index.js",
+    "require": "./index.cjs"
+  },
   "maintainers": [
     {
       "name": "Ingvar Stepanyan",
@@ -16,12 +26,18 @@
   },
   "license": "MIT",
   "scripts": {
-    "test": "node test/run.js"
+    "attw": "attw --pack",
+    "test": "node test/run.js",
+    "build": "rollup -c",
+    "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
     "acorn": "^6.0.0 || ^7.0.0 || ^8.0.0"
   },
   "devDependencies": {
-    "acorn": "^8.0.1"
+    "@arethetypeswrong/cli": "^0.18.2",
+    "@rollup/plugin-commonjs": "^12.0.0",
+    "acorn": "^8.15.0",
+    "rollup": "^2.12.0"
   }
 }

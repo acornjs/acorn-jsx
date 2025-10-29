@@ -1,6 +1,5 @@
-'use strict';
-
-const XHTMLEntities = require('./xhtml');
+import * as acorn from "acorn";
+import XHTMLEntities from './xhtml.js';
 
 const hexNumber = /^[\da-fA-F]+$/;
 const decimalNumber = /^\d+$/;
@@ -70,7 +69,7 @@ function getQualifiedJSXName(object) {
     getQualifiedJSXName(object.property);
 }
 
-module.exports = function(options) {
+function acornJsx(options) {
   options = options || {};
   return function(Parser) {
     return plugin({
@@ -82,26 +81,29 @@ module.exports = function(options) {
 
 // This is `tokTypes` of the peer dep.
 // This can be different instances from the actual `tokTypes` this plugin uses.
-Object.defineProperty(module.exports, "tokTypes", {
+Object.defineProperty(acornJsx, "tokTypes", {
   get: function get_tokTypes() {
-    return getJsxTokens(require("acorn")).tokTypes;
+    return getJsxTokens(acorn).tokTypes;
   },
   configurable: true,
   enumerable: true
 });
 
+
+export default acornJsx;
+
 function plugin(options, Parser) {
-  const acorn = Parser.acorn || require("acorn");
+  const acrn = Parser.acorn || acorn;
   const acornJsx = getJsxTokens(acorn);
-  const tt = acorn.tokTypes;
+  const tt = acrn.tokTypes;
   const tok = acornJsx.tokTypes;
-  const tokContexts = acorn.tokContexts;
+  const tokContexts = acrn.tokContexts;
   const tc_oTag = acornJsx.tokContexts.tc_oTag;
   const tc_cTag = acornJsx.tokContexts.tc_cTag;
   const tc_expr = acornJsx.tokContexts.tc_expr;
-  const isNewLine = acorn.isNewLine;
-  const isIdentifierStart = acorn.isIdentifierStart;
-  const isIdentifierChar = acorn.isIdentifierChar;
+  const isNewLine = acrn.isNewLine;
+  const isIdentifierStart = acrn.isIdentifierStart;
+  const isIdentifierChar = acrn.isIdentifierChar;
 
   return class extends Parser {
     // Expose actual `tokTypes` and `tokContexts` to other plugins.
